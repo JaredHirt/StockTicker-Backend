@@ -24,10 +24,10 @@ def roll_dice():
     now = datetime.now(tz)
     
     # --- SCHEDULE LOCK ---
-    # Uncomment next 3 lines to enforce schedule
- if not (8 <= now.hour < 20):
-     print(f"Market Closed. Time in BC: {now.strftime('%H:%M')}")
-     return
+    # The error happened here. The indentation below is now fixed.
+    if not (8 <= now.hour < 20):
+        print(f"Market Closed. Time in BC: {now.strftime('%H:%M')}")
+        return
 
     # 3. Game Logic
     stocks = ['Gold', 'Silver', 'Oil', 'Bonds', 'Industrial', 'Grain']
