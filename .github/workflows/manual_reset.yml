@@ -1,0 +1,25 @@
+name: Manual Game Reset
+
+on:
+  workflow_dispatch: # Button only
+
+jobs:
+  reset_economy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Libraries
+        run: pip install firebase-admin
+
+      - name: Run Reset Script
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        # We pipe "RESET" into the script to bypass the input prompt
+        run: echo "RESET" | python reset_game.py
