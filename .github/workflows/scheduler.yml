@@ -1,11 +1,9 @@
 name: Hourly Market Roll
 
 on:
-  schedule:
-    # Runs at minute 0 of every hour
-    - cron: '0 * * * *'
-  # Allows you to click a button to test it manually
-  workflow_dispatch: 
+  # DELETE THE 'schedule' BLOCK COMPLETELY
+  # We are now relying 100% on your external Cron-Job
+  workflow_dispatch:
 
 jobs:
   roll_dice:

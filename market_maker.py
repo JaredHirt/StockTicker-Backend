@@ -25,9 +25,9 @@ def roll_dice():
     
     # --- SCHEDULE LOCK ---
     # Uncomment next 3 lines to enforce schedule
-    # if not (8 <= now.hour < 20):
-    #     print(f"Market Closed. Time in BC: {now.strftime('%H:%M')}")
-    #     return
+ if not (8 <= now.hour < 20):
+     print(f"Market Closed. Time in BC: {now.strftime('%H:%M')}")
+     return
 
     # 3. Game Logic
     stocks = ['Gold', 'Silver', 'Oil', 'Bonds', 'Industrial', 'Grain']
