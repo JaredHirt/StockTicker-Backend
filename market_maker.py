@@ -25,7 +25,7 @@ def roll_dice():
     
     # --- SCHEDULE LOCK ---
     # The error happened here. The indentation below is now fixed.
-    if not (8 <= now.hour < 20):
+    if not (8 <= now.hour <= 20):
         print(f"Market Closed. Time in BC: {now.strftime('%H:%M')}")
         return
 
