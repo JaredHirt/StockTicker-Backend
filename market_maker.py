@@ -56,12 +56,12 @@ def roll_dice():
         event_type = None # 'dividend', 'split', 'crash', or None
 
         if selected_action == 'DIVIDEND':
-            # === RULE: DIVIDEND THRESHOLD 105 ===
-            if current_price >= 105:
+            # New Rule: 100 is now included
+            if current_price >= 100:
                 event_type = 'dividend'
             else:
                 event_type = None
-                message += f" (SKIPPED: Price {current_price} is below 105)"
+                message += f" (SKIPPED: Price {current_price} is below 100)"
                 print(f"Dividend skipped for {selected_stock} (Price: {current_price})")
             # ========================================
 
