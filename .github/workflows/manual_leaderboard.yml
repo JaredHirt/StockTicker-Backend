@@ -1,0 +1,24 @@
+name: Manual Leaderboard Update
+
+on:
+  workflow_dispatch: # This adds the "Run Workflow" button
+
+jobs:
+  update_rankings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Dependencies
+        run: pip install firebase-admin
+
+      - name: Run Leaderboard Script
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        run: python update_leaderboard.py
