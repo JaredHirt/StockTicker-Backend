@@ -1,8 +1,7 @@
 name: Hourly Market Roll
 
 on:
-  # DELETE THE 'schedule' BLOCK COMPLETELY
-  # We are now relying 100% on your external Cron-Job
+  # Triggered by your external Cron-Job via API
   workflow_dispatch:
 
 jobs:
@@ -20,7 +19,15 @@ jobs:
       - name: Install Libraries
         run: pip install -r requirements.txt
 
-      - name: Run Script
+      # STEP 1: ROLL THE MARKET
+      - name: Run Market Maker
         env:
           FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
         run: python market_maker.py
+
+      # STEP 2: UPDATE LEADERBOARD (Immediately after)
+      - name: Update Leaderboard
+        if: success() # Only run if the market roll didn't crash
+        env:
+          FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+        run: python update_leaderboard.py
