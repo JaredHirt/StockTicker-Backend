@@ -3,6 +3,7 @@ from firebase_admin import credentials, firestore
 import random
 import os
 import json
+import time # <--- Added for timestamp generation
 from datetime import datetime
 import pytz
 
@@ -24,7 +25,6 @@ def roll_dice():
     now = datetime.now(tz)
     
     # --- SCHEDULE LOCK ---
-    # The error happened here. The indentation below is now fixed.
     if not (8 <= now.hour <= 20):
         print(f"Market Closed. Time in BC: {now.strftime('%H:%M')}")
         return
@@ -41,7 +41,8 @@ def roll_dice():
     # 4. Process Logic
     transaction = db.transaction()
     market_ref = db.collection('game_state').document('current_market')
-    history_ref = db.collection('history')
+    history_ref = db.collection('history') # This is the "Feed" (text logs)
+    graph_ref = db.collection('game_state').document('market_history') # This is the "Graph" (data points)
 
     @firestore.transactional
     def update_in_transaction(transaction, market_ref):
@@ -63,7 +64,6 @@ def roll_dice():
                 event_type = None
                 message += f" (SKIPPED: Price {current_price} is below 100)"
                 print(f"Dividend skipped for {selected_stock} (Price: {current_price})")
-            # ========================================
 
         else:
             # UP / DOWN Logic
@@ -119,15 +119,41 @@ def roll_dice():
             
             if event_type == 'dividend': message += f" (Paid {count} players)"
 
-        # Save History
+        # --- SAVE TEXT LOG (For the scrolling feed) ---
         transaction.set(history_ref.document(), {
             'timestamp': firestore.SERVER_TIMESTAMP,
             'message': message,
             'stock': selected_stock,
             'action': selected_action,
             'amount': selected_amount,
-            'snapshot': prices # Critical for the Chart
+            'snapshot': prices 
         })
+
+        # --- SAVE GRAPH DATA (For the visual charts) ---
+        # 1. Fetch existing history array (Outside transaction for simplicity, or inside if strictly consistent)
+        # Note: Ideally, read this inside transaction, but for a game, a separate write is fine to reduce conflict.
+        
+        # We perform a "Get" on the graph doc to append properly
+        graph_snap = graph_ref.get()
+        if graph_snap.exists:
+            graph_data = graph_snap.to_dict().get('points', [])
+        else:
+            graph_data = []
+
+        # 2. Append new point
+        new_point = {
+            'ts': int(time.time() * 1000), # Current time in ms
+            'prices': prices.copy()        # Copy of current prices
+        }
+        graph_data.append(new_point)
+
+        # 3. Trim to last 72 hours (Optimization)
+        if len(graph_data) > 72:
+            graph_data = graph_data[-72:]
+
+        # 4. Save back
+        graph_ref.set({'points': graph_data})
+        
         print(f"Success: {message}")
 
     update_in_transaction(transaction, market_ref)
