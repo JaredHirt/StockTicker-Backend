@@ -3,6 +3,9 @@ name: Manual Game Reset
 on:
   workflow_dispatch: # Button only
 
+permissions:
+  contents: read
+
 jobs:
   reset_economy:
     runs-on: ubuntu-24.04

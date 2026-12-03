@@ -3,6 +3,9 @@ name: Manual Leaderboard Update
 on:
   workflow_dispatch: # This adds the "Run Workflow" button
 
+permissions:
+  contents: read
+
 jobs:
   update_rankings:
     runs-on: ubuntu-24.04

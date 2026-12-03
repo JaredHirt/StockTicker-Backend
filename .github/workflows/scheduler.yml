@@ -4,6 +4,9 @@ on:
   # Triggered by your external Cron-Job via API
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   roll_dice:
     runs-on: ubuntu-24.04
