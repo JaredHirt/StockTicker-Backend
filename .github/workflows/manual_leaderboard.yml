@@ -3,9 +3,12 @@ name: Manual Leaderboard Update
 on:
   workflow_dispatch: # This adds the "Run Workflow" button
 
+permissions:
+  contents: read
+
 jobs:
   update_rankings:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3

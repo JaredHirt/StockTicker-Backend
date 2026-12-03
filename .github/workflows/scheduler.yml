@@ -4,9 +4,12 @@ on:
   # Triggered by your external Cron-Job via API
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   roll_dice:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
